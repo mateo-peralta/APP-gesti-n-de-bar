@@ -3924,3 +3924,27 @@ function cloudBoot(){
   if(s&&s.data&&s.data.session)return cloudEnter(s.data.session.user.id).catch(function(e){S.loginErr='No se pudo abrir tu sesión guardada.'+cloudDiag(e);render()});
   render()}).catch(function(e){S.loginErr='No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'+cloudDiag(e);render()});
  window.addEventListener('online',function(){cloudPing();cloudPoll()});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)cloudPoll()});
+ window.addEventListener('beforeunload',function(e){if(CLOUD.ready&&(CLOUD.st==='pend'||CLOUD.st==='err')){e.preventDefault();e.returnValue=''}})}
+async function cloudAddUser(n,un,pw,rl){
+ try{var tmp=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'eco-tmp'}});
+  var r=await tmp.auth.signUp({email:un+'@ecosistema.app',password:pw});
+  if(r.error)throw r.error;
+  if(!r.data.user||(r.data.user.identities&&!r.data.user.identities.length))throw new Error('already registered');
+  var ins=await CLOUD.sb.from('perfiles').insert({id:r.data.user.id,usuario:un,nombre:n,rol:rl});
+  if(ins.error)throw ins.error;
+  await loadPerfiles();render();toast('Usuario '+un+' creado.')}
+ catch(e){var m=cloudErr(e);toast(/already|registered/i.test(m)?'Ese usuario ya existe en el sistema.':/signups? (not allowed|.*disabled)/i.test(m)?'El registro está desactivado en Supabase. Actívalo un momento (Authentication > Sign In / Providers > Allow new users to sign up), crea al usuario y vuelve a desactivarlo.':/password/i.test(m)?'La contraseña no cumple el mínimo exigido por Supabase.':'No se pudo crear el usuario: '+m)}}
+async function cloudUpdUser(id,patch,msg){
+ try{var r=await CLOUD.sb.from('perfiles').update(patch).eq('id',id);if(r.error)throw r.error;await loadPerfiles();render();toast(msg||'Cambio guardado.')}
+ catch(e){try{await loadPerfiles()}catch(e2){}render();toast('No se pudo guardar el cambio: '+cloudErr(e))}}
+async function cloudOwnPw(pw){
+ try{var r=await CLOUD.sb.auth.updateUser({password:pw});if(r.error)throw r.error;closeLayer();toast('Tu contraseña fue actualizada.')}
+ catch(e){toast('No se pudo cambiar la contraseña: '+cloudErr(e))}}
+
+if(CLOUD.on&&'serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+cloudBoot();
+})();
+</script>
+</body>
+</html>
