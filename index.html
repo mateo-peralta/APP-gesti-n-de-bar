@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Qj/Ow4mBYZQFus2I9PKk1lqayemrW8QycM9HXn0SqC0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zuegesdqcsnrrdqckatx.supabase.co wss://zuegesdqcsnrrdqckatx.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FMYSle0mydziGiiwFuKj6ihNHYV5Pptvc8UvB08YOTo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zuegesdqcsnrrdqckatx.supabase.co wss://zuegesdqcsnrrdqckatx.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -106,11 +106,19 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 .side .logo svg{width:140px;height:auto;display:block}
 .lgw{position:relative;display:inline-block}
 .lgw .stamp.sbig{position:absolute;right:-24%;top:4%;width:27%;height:auto;aspect-ratio:1}
-.stamp{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.28);animation:stampspin 14s linear infinite;flex-shrink:0;background:#E8590C}
+.stamp{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.28);animation:stampspin 14s linear infinite;flex-shrink:0;background:#E85108}
 .top .brandmini .stamp{width:34px;height:34px;margin-left:2px}
 .login .brand .lgw{width:min(260px,70vw)}
 .login .brand .lgw svg{width:100%;height:auto;display:block}
 @keyframes stampspin{to{transform:rotate(360deg)}}
+#intro{position:fixed;inset:0;z-index:9999;overflow:hidden;cursor:pointer;animation:iout .55s 2.65s ease forwards}
+#intro .fill{position:absolute;inset:0;background:#E85108;clip-path:circle(0 at 50% 50%);animation:ifill .95s 1s cubic-bezier(.6,0,.3,1) forwards}
+#intro img{position:absolute;left:50%;top:50%;width:min(64vw,270px);height:auto;aspect-ratio:1;transform:translate(-50%,-160vh);animation:idrop 1.05s cubic-bezier(.5,0,.75,.6) forwards}
+@keyframes idrop{0%{transform:translate(-50%,-160vh) rotate(-10deg)}58%{transform:translate(-50%,-50%) rotate(2deg)}72%{transform:translate(-50%,-64%) rotate(-1deg)}86%{transform:translate(-50%,-50%) rotate(0)}93%{transform:translate(-50%,-53%)}100%{transform:translate(-50%,-50%)}}
+@keyframes ifill{to{clip-path:circle(150% at 50% 50%)}}
+.top .brandmini svg{flex-shrink:0}
+@media (max-width:520px){#syncst{font-size:0;gap:0;width:12px;height:12px;padding:0;border-radius:50%;background:currentColor!important;flex-shrink:0}.top .brandmini .stamp{width:30px;height:30px}.top .brandmini{flex:1 1 auto}}
+@keyframes iout{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.stamp{animation:none}}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav button{display:flex;align-items:center;gap:12px;height:42px;padding:0 12px;border-radius:10px;border:0;background:transparent;font-size:14px;font-weight:500;text-align:left;width:100%}
@@ -465,7 +473,7 @@ function renderLogin(){
   if(!u||u.hash!==H(un+':'+pw)){S.loginErr='Usuario o contraseña incorrectos. Revisa mayúsculas y vuelve a intentar.';renderLogin();var lu=$('lu');lu.value=un;$('lp').focus();return}
   S.loginErr='';S.showPw=false;memSes=u.id;setSes(u.id,rem);
   try{if(rem)localStorage.setItem('eco-prueba-ultimo',un);else localStorage.removeItem('eco-prueba-ultimo')}catch(e){}
-  S.route='home';render();toast('Hola, '+first(u.name)+'.');
+  S.route='home';render();playIntro(true);toast('Hola, '+first(u.name)+'.');
  }
 }
 
@@ -1210,7 +1218,7 @@ function kProd(){var L=CEP().mix.slice().sort(function(a,b){return a.at<b.at?1:-
  return '<span class="sm mu">Cada lote conserva el costo del día en que se elaboró (🔒): un cambio de precios no lo altera.</span>'+L.map(function(x){var b=mixBloque(x),u=mixUnits(x);return '<div class="card row" style="flex-wrap:nowrap;padding:12px"><div class="grow" style="min-width:0"><b>'+esc(mixKey(x))+'</b><div class="sm mu">'+esc(fmtDate(x.at))+' · '+x.b.join('/')+' · '+u+' uni. · '+money(b)+'/bloque 🔒'+(x.est==='fin'?' · finalizada':x.ubic==='cam'?' · cámara':' · salón')+'</div></div><b style="color:var(--ac)">'+money(u*b)+'</b></div>'}).join('')}
 function openMdate(id){var x=CEP().mix.filter(function(y){return y.id===id})[0];if(!x)return;S.cxid=id;
  openLayer(sheetHead('Corregir fecha de elaboración',x.sabor+(x.comp?' + '+x.comp:''))+'<label class="f">Fecha<input class="inp" id="md-d" type="date" value="'+esc(x.at)+'" style="height:44px"></label><div class="row"><span class="grow"></span><button class="btn" data-act="close">Cancelar</button><button class="btn pri" data-x="mdsave">Guardar</button></div>')}
-var THEMES=[['Claro','light','','','linear-gradient(135deg,#fff,#F3DDE6)'],['Oscuro','dark','','','linear-gradient(135deg,#1c1626,#8B3A5C)'],['Océano','light','#0E6BA8','#EAF5FB','linear-gradient(135deg,#22C1EE,#2B6CB0)'],['Amatista','light','#7C3AED','#F3EEFF','linear-gradient(135deg,#8B5CF6,#D946EF)'],['Aurora','light','#0F8F7E','#ECF8F5','linear-gradient(135deg,#34D399,#0D9488)']];
+var THEMES=[['Claro','light',LOGO_OR,'','linear-gradient(135deg,#fff,#FBD9C6)'],['Oscuro','dark',LOGO_OR,'','linear-gradient(135deg,#1c1626,#E85108)'],['Océano','light','#0E6BA8','#EAF5FB','linear-gradient(135deg,#22C1EE,#2B6CB0)'],['Amatista','light','#7C3AED','#F3EEFF','linear-gradient(135deg,#8B5CF6,#D946EF)'],['Aurora','light','#0F8F7E','#ECF8F5','linear-gradient(135deg,#34D399,#0D9488)']];
 function pCost(u){
  var K=KC(),sub=S.kcs||'mez',G=mixGroups(),h=kSub([['cal','Calcular'],['cmp','Comparar'],['mez','Mezclas'],['mar','Márgenes'],['pre','Precios'],['prd','Producidas']],sub,'csub');
  if(sub==='cal')return h+kCalc();
@@ -1345,10 +1353,11 @@ function lineChart(pts){var mx=Math.max.apply(null,[1].concat(pts.map(function(p
  return '<svg viewBox="0 0 600 170" style="width:100%;height:auto" role="img" aria-label="Evolución del valor del inventario"><line x1="20" y1="140" x2="580" y2="140" stroke="var(--ln)"/><polyline fill="none" stroke="var(--ac)" stroke-width="3" points="'+pts.map(function(p,i){return X(i)+','+Y(p.v)}).join(' ')+'"/>'+pts.map(function(p,i){return '<circle cx="'+X(i)+'" cy="'+Y(p.v)+'" r="5" fill="var(--ac)"><title>'+esc(p.l+': '+money(p.v))+'</title></circle><text x="'+X(i)+'" y="160" font-size="11" text-anchor="middle" fill="var(--mu)">'+esc(p.l)+'</text>'}).join('')+'</svg>'}
 function sbox(t,v,s,c){return '<div class="card" style="flex:1 1 150px;padding:12px"><div class="sm mu">'+t+'</div><b style="font-size:20px;color:'+(c||'var(--ac)')+'">'+v+'</b>'+(s?'<div class="sm mu">'+s+'</div>':'')+'</div>'}
 /* --- Apariencia (modo, colores, tamaño de texto) --- */
-var ACC=[['Burdeo',''],['Azul','#2B4C9B'],['Verde','#2E6B45'],['Violeta','#6A3E9E'],['Naranja','#C2570C'],['Turquesa','#0E6670'],['Grafito','#475467']];
+var ACC=[['Naranja 55',LOGO_OR],['Burdeo',''],['Azul','#2B4C9B'],['Verde','#2E6B45'],['Violeta','#6A3E9E'],['Naranja','#C2570C'],['Turquesa','#0E6670'],['Grafito','#475467']];
 var BGS=[['Crema',''],['Blanco','#FFFFFF'],['Gris suave','#F1F2F4'],['Rosado suave','#FBF1F4'],['Menta suave','#EEF6F1']];
 var FONTS=[['Chico',0.92],['Normal',1],['Grande',1.12],['Muy grande',1.25]];
-function UI(){if(!D.ui)D.ui={mode:'auto',acc:'',bg:'',fs:1};return D.ui}
+var LOGO_OR='#E85108';
+function UI(){if(!D.ui)D.ui={mode:'auto',acc:LOGO_OR,bg:'',fs:1};return D.ui}
 function isDarkNow(){var m=UI().mode;return m==='dark'||(m==='auto'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
 function lum(h){var n=parseInt(h.slice(1),16);return (0.299*(n>>16&255)+0.587*(n>>8&255)+0.114*(n&255))/255}
 function applyUi(){var U=UI(),r=document.documentElement,st=r.style;
@@ -1397,7 +1406,7 @@ document.addEventListener('click',function(e){var a=e.target.closest('[data-x]')
   case 'uibg':U.bg=v;break;
   case 'uifs':U.fs=+v;break;
   case 'uiview':(function(){var u=cur();if(u)D.prefs[u.id]=v})();break;
-  case 'uireset':D.ui={mode:'auto',acc:'',bg:'',fs:1};break;
+  case 'uireset':D.ui={mode:'auto',acc:LOGO_OR,bg:'',fs:1};break;
   case 'bkx':if(!isAdmin()){toast('Solo Administración puede hacer esto.');return}(function(){var fn='ecosistema-respaldo-'+iso(new Date())+'.json',b=new Blob([JSON.stringify(D)],{type:'application/json'});dlBlob(fn,b,function(){var l=document.createElement('a');l.href=URL.createObjectURL(b);l.download=fn;document.body.appendChild(l);l.click();l.remove()})})();return;
   case 'bki':if(CLOUD.on){toast('Restaurar un respaldo no está disponible en modo nube.');return}if(!isAdmin()){toast('Solo Administración puede hacer esto.');return}(function(){var f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){try{var o=JSON.parse(rd.result);if(!o||o.v!==1||!o.users||!o.hor)throw 0;askType('Restaurar respaldo','Se reemplazan todos los datos actuales por los del archivo ('+o.users.length+' usuarios).','RESTAURAR','Restaurar',function(){D=migrate(o);save();closeLayer();render();toast('Respaldo restaurado.')})}catch(er){toast('Ese archivo no es un respaldo válido.')}};rd.readAsText(fl)};f.click()})();return;
   default:ui=false}
@@ -3714,6 +3723,12 @@ document.addEventListener('click',function(e){
  else if(x==='dimg')rpImg(rpDiaHoy(),'diario-'+iso(new Date()));
 });
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-sel')&&t.select)t.select()});
+function playIntro(force){
+ try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var last=+sessionStorage.getItem('eco-intro')||0;if(!force&&Date.now()-last<600000)return;sessionStorage.setItem('eco-intro',String(Date.now()))}catch(e){}
+ if(document.getElementById('intro'))return;
+ var d=document.createElement('div');d.id='intro';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="fill"></div><img src="'+STAMP+'" alt="">';
+ var end=function(){if(d.parentNode)d.parentNode.removeChild(d)};d.addEventListener('click',end);document.body.appendChild(d);setTimeout(end,3300)}
 function askType(title,text,word,ok,fn){pendingAsk=fn;
  openLayer('<b style="font-size:18px">'+esc(title)+'</b><span class="mu">'+esc(text)+'</span><label class="f">Para confirmar, escribe <b>'+esc(word)+'</b><input class="inp" id="at-in" autocomplete="off" autocapitalize="characters" style="height:44px"></label><div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Cancelar</button><button class="btn" id="at-ok" data-act="askok" disabled style="background:var(--bad);border-color:var(--bad);color:#fff;opacity:.45">'+esc(ok)+'</button></div>');
  var i=$('at-in'),b=$('at-ok');if(i&&b)i.oninput=function(){var on=i.value.trim().toUpperCase()===word.toUpperCase();b.disabled=!on;b.style.opacity=on?'1':'.45'}}
@@ -3763,7 +3778,21 @@ function canWriteDoc(k){var u=cur();if(!u)return false;if(k==='perm')return isAd
 function noteRead(n){return !!n.read||n.at<=((D.prefs||{}).noteSeen||'')}
 function syncChip(){if(!CLOUD.on)return '';var t={ok:['ok','Sincronizado'],pend:['warn','Guardando…'],err:['bad','Sin conexión · reintentando'],off:['warn','Conectando…']}[CLOUD.st]||['ok',''];return '<span id="syncst" class="chip '+t[0]+'" role="status">'+t[1]+'</span>'}
 function cloudStatus(s){CLOUD.st=s;var e=document.getElementById('syncst');if(e){var h=syncChip();var d=document.createElement('div');d.innerHTML=h;var n=d.firstChild;e.className=n.className;e.textContent=n.textContent}}
-function cloudSave(){try{localStorage.setItem(pkey(),JSON.stringify(D.prefs||{}))}catch(e){}if(!CLOUD.ready)return;cloudStatus('pend');cloudPing()}
+function cleanUi(d){var hx=/^#[0-9a-fA-F]{6}$/;d=d&&typeof d==='object'?d:{};
+ return {mode:['auto','light','dark'].indexOf(d.mode)>=0?d.mode:'auto',acc:d.acc===''?'':(hx.test(d.acc||'')?d.acc:LOGO_OR),bg:(hx.test(d.bg||'')||/^linear-gradient\([#\w(),%. -]*\)$/.test(d.bg||''))?d.bg:'',fs:(+d.fs>=0.8&&+d.fs<=1.5)?+d.fs:1}}
+async function loadUi(uid){
+ var local=null,r=null;try{local=JSON.parse(localStorage.getItem('eco-cloud-ui-'+uid)||'null')}catch(e){}
+ try{r=await CLOUD.sb.from('preferencias').select('datos').eq('id',uid).maybeSingle()}catch(e){}
+ var sv=r&&r.data&&r.data.datos&&Object.keys(r.data.datos).length?r.data.datos:null;
+ if(r&&r.error)CLOUD.uiOff=1;
+ D.ui=cleanUi(sv||local);CLOUD.uiBase=sv?sj(D.ui):''}
+function cloudUiSave(){
+ var u=cur();if(!u||!CLOUD.ready||!D.ui)return;
+ try{localStorage.setItem('eco-cloud-ui-'+u.id,JSON.stringify(D.ui))}catch(e){}
+ if(CLOUD.uiOff||sj(D.ui)===CLOUD.uiBase)return;
+ clearTimeout(CLOUD.uiT);CLOUD.uiT=setTimeout(function(){var snap=jc(D.ui);
+  CLOUD.sb.from('preferencias').upsert({id:u.id,datos:snap}).then(function(r){if(r&&r.error){CLOUD.uiOff=1;console.warn('prefs',r.error)}else CLOUD.uiBase=sj(snap)},function(){})},1200)}
+function cloudSave(){try{localStorage.setItem(pkey(),JSON.stringify(D.prefs||{}))}catch(e){}cloudUiSave();if(!CLOUD.ready)return;cloudStatus('pend');cloudPing()}
 function cloudPing(){clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(cloudPush,900)}
 function cloudErr(e){return (e&&(e.message||e.error_description))||String(e)}
 async function cloudPush(){
@@ -3832,13 +3861,13 @@ function cloudLib(){return new Promise(function(res,rej){
 async function cloudInit(){
  if(CLOUD.sb)return;await cloudLib();
  CLOUD.sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'eco-auth'}})}
-async function cloudEnter(uid){
+async function cloudEnter(uid,fromLogin){
  var pr=await CLOUD.sb.from('perfiles').select('*').eq('id',uid).maybeSingle();
  if(pr.error)throw pr.error;
  if(!pr.data||!pr.data.activo){await CLOUD.sb.auth.signOut();var e=new Error('noperfil');e.code='noperfil';throw e}
  D=cloudShell();memSes=uid;CLOUD.base={};CLOUD.ver={};CLOUD.denied={};
  try{D.prefs=JSON.parse(localStorage.getItem(pkey())||'{}')||{}}catch(e2){D.prefs={}}
- await loadDocs();await loadPerfiles();
+ await loadDocs();await loadPerfiles();await loadUi(uid);
  CLOUD.ready=true;cloudStatus('ok');
  try{if(CLOUD.chan)CLOUD.sb.removeChannel(CLOUD.chan);
   CLOUD.chan=CLOUD.sb.channel('eco').on('postgres_changes',{event:'*',schema:'public',table:'eco_docs'},function(p){var k=p.new&&p.new.clave;
@@ -3846,12 +3875,12 @@ async function cloudEnter(uid){
    .on('postgres_changes',{event:'*',schema:'public',table:'perfiles'},function(){cloudPoll()}).subscribe()}catch(e3){}
  clearInterval(CLOUD.poll);CLOUD.poll=setInterval(cloudPoll,40000);
  clearInterval(CLOUD.defI);CLOUD.defI=setInterval(function(){if(CLOUD.defer)cloudRefresh()},2500);
- S.route='home';render();cloudPing()}
+ S.route='home';render();cloudPing();playIntro(!!fromLogin)}
 async function cloudLogin(un,pw){
  try{await cloudInit();
   var r=await CLOUD.sb.auth.signInWithPassword({email:un.indexOf('@')>0?un:un+'@ecosistema.app',password:pw});
   if(r.error)throw r.error;
-  await cloudEnter(r.data.user.id);
+  await cloudEnter(r.data.user.id,true);
   try{localStorage.setItem('eco-prueba-ultimo',un)}catch(e){}
   toast('Hola, '+first(cur().name)+'.')}
  catch(e){var m=cloudErr(e);
