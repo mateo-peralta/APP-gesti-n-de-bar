@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-daY6R9qQoZPMlAFh/9zoiWC74JUf5bz5qz0ssJYTYWA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zuegesdqcsnrrdqckatx.supabase.co wss://zuegesdqcsnrrdqckatx.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9WWf9z4gpjik3EqfOmgmKtyK9gHQ1W2GcFYHnmsgq3Y='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://zuegesdqcsnrrdqckatx.supabase.co wss://zuegesdqcsnrrdqckatx.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -474,7 +474,7 @@ function renderLogin(){
   if(!u||u.hash!==H(un+':'+pw)){S.loginErr='Usuario o contraseña incorrectos. Revisa mayúsculas y vuelve a intentar.';renderLogin();var lu=$('lu');lu.value=un;$('lp').focus();return}
   S.loginErr='';S.showPw=false;memSes=u.id;setSes(u.id,rem);
   try{if(rem)localStorage.setItem('eco-prueba-ultimo',un);else localStorage.removeItem('eco-prueba-ultimo')}catch(e){}
-  S.route='home';render();playIntro(true);toast('Hola, '+first(u.name)+'.');
+  S.route='home';render();if(!introSeen)playIntro(true);toast('Hola, '+first(u.name)+'.');
  }
 }
 
@@ -3800,7 +3800,7 @@ document.addEventListener('click',function(e){
  else if(x==='dimg')rpImg(rpDiaHoy(),'diario-'+iso(new Date()));
 });
 document.addEventListener('focusin',function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute('data-sel')&&t.select)t.select()});
-var BI=null;
+var BI=null,introSeen=false;
 function introMake(){var d=document.createElement('div');d.id='intro';d.setAttribute('aria-hidden','true');d.innerHTML='<div class="fill"></div><img src="'+STAMP+'" alt="">';document.body.appendChild(d);return d}
 function playIntro(force){
  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -3811,9 +3811,9 @@ function playIntro(force){
 /* Pantalla de carga: si hay una sesión guardada, la animación naranja cubre la app mientras se abre sola */
 function bootIntro(){
  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var has=false;for(var i=0;i<localStorage.length;i++){if(/^sb-.+-auth-token$/.test(localStorage.key(i)||'')){has=true;break}}if(!has)return}catch(e){return}
+}catch(e){return}
  if(document.getElementById('intro'))return;
- BI={d:introMake(),t:Date.now()};BI.d.className='hold';BI.f=setTimeout(introDone,12000)}
+ introSeen=true;BI={d:introMake(),t:Date.now()};BI.d.className='hold';BI.f=setTimeout(introDone,12000)}
 function introDone(){
  if(!BI)return;var b=BI;BI=null;clearTimeout(b.f);
  var w=Math.max(0,2100-(Date.now()-b.t));
@@ -3964,7 +3964,7 @@ async function cloudEnter(uid,fromLogin){
    .on('postgres_changes',{event:'*',schema:'public',table:'perfiles'},function(){cloudPoll()}).subscribe()}catch(e3){}
  clearInterval(CLOUD.poll);CLOUD.poll=setInterval(cloudPoll,40000);
  clearInterval(CLOUD.defI);CLOUD.defI=setInterval(function(){if(CLOUD.defer)cloudRefresh()},2500);
- S.route='home';render();cloudPing();if(BI)introDone();else playIntro(!!fromLogin)}
+ S.route='home';render();cloudPing();if(BI)introDone();else if(!introSeen)playIntro(!!fromLogin)}
 async function cloudLogin(un,pw){
  try{await cloudInit();
   var r=await CLOUD.sb.auth.signInWithPassword({email:un.indexOf('@')>0?un:un+'@ecosistema.app',password:pw});
@@ -3983,7 +3983,7 @@ async function cloudLogout(silent){
  try{await CLOUD.sb.auth.signOut()}catch(e){}
  memSes=null;D=cloudShell();CLOUD.base={};CLOUD.ver={};CLOUD.st='off';S.route='home';closeLayer();render()}
 function cloudBoot(){
- if(!CLOUD.on){render();return}
+ if(!CLOUD.on){bootIntro();render();introDone();return}
  bootIntro();
  $('app').innerHTML='<div class="login"><div class="brand rise">'+logo(true)+'<p>Conectando…</p></div></div>';
  cloudInit().then(function(){return CLOUD.sb.auth.getSession()}).then(function(s){
